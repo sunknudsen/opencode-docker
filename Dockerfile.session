@@ -1,0 +1,12 @@
+FROM opencode:latest
+
+USER root
+
+# Install session packages
+ARG packages
+RUN apt-get update && \
+    apt-get install --yes ${packages} && \
+    apt-get clean && \
+    rm --force --recursive /var/lib/apt/lists/*
+
+USER opencode
