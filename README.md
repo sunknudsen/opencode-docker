@@ -130,6 +130,8 @@ $ docker build \
 
 > Heads-up: use `--allow-env <path|pattern>` to bypass safeguard for .env files matching path (file or directory) or glob pattern (for example `--allow-env "$HOME/Code/project/.env.*"`, patterns must be quoted and can be specified multiple times, and `--allow-env "*"` bypasses safeguard entirely).
 
+> Heads-up: saved permissions (“always allow” approvals, which OpenCode otherwise persists per project) are reset when starting container so approvals only last for session (starting another instance also resets approvals of running instances), use `--keep-saved-permissions` to keep approvals saved during previous runs.
+
 ```console
 $ utilities/run.sh $HOME/Code/project
 ```

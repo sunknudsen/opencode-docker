@@ -2,9 +2,9 @@ FROM debian:trixie-slim AS base
 
 FROM base AS opencode
 
-# Install adduser, curl, git and nano
+# Install adduser, curl, git, nano and sqlite3
 RUN apt-get update && \
-    apt-get install --yes adduser curl git nano && \
+    apt-get install --yes adduser curl git nano sqlite3 && \
     apt-get clean && \
     rm --force --recursive /var/lib/apt/lists/*
 

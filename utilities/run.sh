@@ -30,6 +30,9 @@ Options:
                 Bypass safeguard for .env files matching path (file
                 or directory) or glob pattern (can be specified
                 multiple times)
+  --keep-saved-permissions
+                Do not reset saved permissions (“always allow”
+                approvals) when starting container
   --no-stop     Do not stop Colima when exiting container
   --package <package>
                 Install package in ephemeral session image
@@ -47,6 +50,8 @@ Description:
      (or joining running Colima if paths are already mounted)
   2. Building ephemeral session image (if --package is set)
   3. Running OpenCode Docker container with bind mounts as volumes
+     (saved permissions are reset unless --keep-saved-permissions
+     is set)
   4. Removing ephemeral session image when done (if --package is set)
   5. Stopping Colima when done (unless --no-stop is set or another
      instance is running)
@@ -54,6 +59,7 @@ EOF
 }
 
 allow_env_values=()
+keep_saved_permissions=false
 mount_modes=()
 mount_paths=()
 packages=()
@@ -69,6 +75,10 @@ while [[ $# -gt 0 ]]; do
       fi
       allow_env_values+=("${2}")
       shift 2
+      ;;
+    --keep-saved-permissions)
+      keep_saved_permissions=true
+      shift
       ;;
     --no-stop)
       stop_colima=false
@@ -203,8 +213,13 @@ for mount_path in "${mount_paths[@]}"; do
 done
 
 colima_mount_args=()
+docker_entrypoint_args=()
 docker_publish_args=()
 docker_volume_args=()
+
+if [[ "${keep_saved_permissions}" == true ]]; then
+  docker_entrypoint_args+=(--keep-saved-permissions)
+fi
 
 for index in "${!mount_paths[@]}"; do
   mount_path="${mount_paths[${index}]}"
@@ -314,4 +329,5 @@ docker run \
   --volume opencode-data:/home/opencode/.local/share/opencode \
   "${docker_volume_args[@]}" \
   "${image}" \
+  "${docker_entrypoint_args[@]}" \
   /bin/bash
